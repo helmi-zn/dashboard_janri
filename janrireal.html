@@ -94,12 +94,41 @@ input[type=range]{width:100%;height:8px;accent-color:#06b6d4;cursor:pointer}
 #pe{color:#f87171;min-height:18px;font-size:13px}
 #pin .btn{min-height:48px;flex:none}
 
+/* RTC (HARI + TANGGAL) & TOMBOL CSV */
+.chip .sub{display:block;color:var(--ln2);font-size:11px;font-weight:700;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .rw{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.mini{
+  border:1px solid rgba(56,189,248,.5);border-radius:8px;background:var(--bt);color:#fff;
+  font:700 11px system-ui;padding:5px 10px;cursor:pointer;white-space:nowrap;
+  display:inline-flex;align-items:center;gap:5px;touch-action:manipulation;
+}
+.mini svg{width:12px;height:12px;flex:none}
+.mini:active{background:var(--bt2)}
+.mini:disabled{opacity:.65;cursor:default}
+
+/* BLOK MOBIL SPIRIT */
+.ms{gap:8px}
+.msh{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.msn{font-size:16px;font-weight:800;letter-spacing:2px;color:#fff}
+.pill{
+  font-size:10px;font-weight:700;padding:3px 9px;border-radius:999px;white-space:nowrap;
+  border:1px solid #10b981;background:var(--ok);color:#6ee7b7;
+}
+.pill.bad{background:var(--rd);border-color:#ef4444;color:#fca5a5}
+.msg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tile{background:rgba(3,7,18,.55);border:1px solid rgba(56,189,248,.25);border-radius:10px;padding:6px 8px;min-width:0}
+.tile small{display:block;color:var(--mu);font-size:9.5px;letter-spacing:.4px}
+.tile b{display:block;color:#fff;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b.act{color:#6ee7b7}
+
 /* HP PORTRAIT */
 @media(max-width:700px) and (orientation:portrait){
   .top{grid-template-columns:1fr 1fr}
   .main{grid-template-columns:1fr}
   .st{min-height:46px}
   .col .btn{min-height:60px}
+  .chip.sdc{grid-column:span 2}
+  .msg{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 
 /* HP LANDSCAPE */
@@ -122,8 +151,19 @@ input[type=range]{width:100%;height:8px;accent-color:#06b6d4;cursor:pointer}
   .col{gap:5px}
   .pn{padding:5px 6px;gap:4px;border-radius:10px;min-height:0}
   .col>.pn{flex:1;min-height:0}
-  .col:nth-child(2)>.pn:first-child{flex:1.65}
-  .col:nth-child(2)>.pn:last-child{flex:1}
+  .col>.pn.ms{flex:none}
+  .col>.pn.gr{flex:1.65}
+  .col>.pn.sr{flex:1}
+  .chip .sub{font-size:8.5px;margin-top:0}
+  .mini{font-size:9px;padding:2px 7px;border-radius:6px;gap:3px}
+  .mini svg{width:9px;height:9px}
+  .ms{gap:3px}
+  .msn{font-size:11px;letter-spacing:1.5px}
+  .pill{font-size:8px;padding:1px 6px}
+  .msg{gap:4px}
+  .tile{padding:2px 6px;border-radius:7px}
+  .tile small{font-size:7.5px}
+  .tile b{font-size:11px}
   .col:nth-child(3)>.pn:first-child{flex:1}
   .col:nth-child(3)>.pn:last-child{flex:1.6}
   .hd{font-size:10px}
@@ -157,8 +197,17 @@ input[type=range]{width:100%;height:8px;accent-color:#06b6d4;cursor:pointer}
 <!-- STATUS -->
 <div class="top">
   <div class="chip"><small>SUHU OBJEK</small><b id="suhu">- C</b></div>
-  <div class="chip"><small>WAKTU RTC</small><b id="waktu">--:--:--</b></div>
-  <div class="chip"><small>SD CARD</small><b id="sd">Menunggu...</b></div>
+  <div class="chip"><small>WAKTU RTC</small><b id="waktu">--:--:--</b><span class="sub" id="tgl">-</span></div>
+  <div class="chip sdc">
+    <small>SD CARD</small>
+    <div class="rw">
+      <b id="sd">Menunggu...</b>
+      <button class="mini" id="csvBtn" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M6 11l6 6 6-6M4 21h16"/></svg>
+        <span id="csvTxt">Unduh CSV</span>
+      </button>
+    </div>
+  </div>
   <div class="st bad" id="brk">Broker Terputus</div>
   <div class="st bad" id="fb">Firebase Menunggu</div>
 </div>
@@ -185,11 +234,25 @@ input[type=range]{width:100%;height:8px;accent-color:#06b6d4;cursor:pointer}
 
   <!-- GRAFIK DAN SERIAL -->
   <div class="col">
-    <div class="pn g">
+    <!-- BLOK MOBIL SPIRIT -->
+    <div class="pn g ms">
+      <div class="msh">
+        <span class="msn">MOBIL SPIRIT</span>
+        <span class="pill bad" id="msSt">OFFLINE</span>
+      </div>
+      <div class="msg">
+        <div class="tile"><small>GERAK</small><b id="msGerak">-</b></div>
+        <div class="tile"><small>KECEPATAN</small><b id="msPwm">-</b></div>
+        <div class="tile"><small>NAIK/TURUN</small><b id="msS1">-</b></div>
+        <div class="tile"><small>CAPIT</small><b id="msS2">-</b></div>
+      </div>
+    </div>
+
+    <div class="pn g gr">
       <div class="hd">Grafik Suhu <span>Real-time</span></div>
       <div class="cw"><canvas id="cv"></canvas></div>
     </div>
-    <div class="pn g fill">
+    <div class="pn g fill sr">
       <div class="hd">Serial Monitor ESP32 <a id="clr">Bersihkan</a></div>
       <div id="ser"></div>
     </div>
@@ -293,7 +356,7 @@ function connect(){
   });
   cli.on('connect', () => {
     setBroker(true);
-    cli.subscribe(['suhu','waktu','sd','firebase','log','servo','status','pwm'].map(k => base + '/' + k));
+    cli.subscribe(['suhu','waktu','tanggal','sd','firebase','log','servo','status','pwm','gerak','csv/ctl','csv/data'].map(k => base + '/' + k));
     setTimeout(() => { if(!espSeen) log('ESP32 belum merespons. Periksa PIN atau koneksi ESP32.'); }, 6000);
   });
   cli.on('close', () => setBroker(false));
@@ -308,6 +371,7 @@ function connect(){
       }
     }
     else if(k == 'waktu') $('waktu').textContent = m;
+    else if(k == 'tanggal') $('tgl').textContent = m;
     else if(k == 'sd') $('sd').textContent = m == 'ok' ? 'Tersimpan' : 'Tidak tersimpan';
     else if(k == 'firebase'){
       const ok = m == 'ok';
@@ -317,6 +381,7 @@ function connect(){
     else if(k == 'log') log(m);
     else if(k == 'servo'){
       const a = m.split(',');
+      if(a.length === 2){ $('msS1').textContent = a[0] + ' deg'; $('msS2').textContent = a[1] + ' deg'; }
       if(a.length === 2 && Date.now() - lastUI > 800){
         $('s1').value = a[0]; $('v1').textContent = a[0] + ' deg';
         $('s2').value = a[1]; $('v2').textContent = a[1] + ' deg';
@@ -324,13 +389,88 @@ function connect(){
     }
     else if(k == 'pwm'){
       const v = parseInt(m);
+      if(!isNaN(v)) $('msPwm').textContent = Math.round(v * 100 / 255) + '%';
       if(!isNaN(v) && Date.now() - lastUI > 800){ $('pwmSlider').value = v; $('pwmValue').textContent = v; }
     }
-    else if(k == 'status') log('ESP32 ' + m);
+    else if(k == 'status'){
+      log('ESP32 ' + m);
+      const on = m == 'online';
+      $('msSt').textContent = on ? 'ONLINE' : 'OFFLINE';
+      $('msSt').classList.toggle('bad', !on);
+      if(!on) setGerak('-');
+    }
+    else if(k == 'gerak') setGerak(m);
+    else if(k == 'csv/ctl') csvCtl(m);
+    else if(k == 'csv/data') csvData(m);
   });
 }
 
 function pub(k, m){ if(cli && cli.connected) cli.publish(base + '/' + k, String(m)); }
+
+// BLOK MOBIL SPIRIT: status gerak
+function setGerak(g){
+  const e = $('msGerak');
+  e.textContent = g;
+  e.classList.toggle('act', g !== '-' && g !== 'BERHENTI');
+}
+
+// DOWNLOAD CSV: file suhu.csv dibaca dari SD Card ESP32, dikirim lewat MQTT per potongan
+let csv = {on:false, parts:[], exp:0, size:0, len:0, bad:false, to:null};
+function csvBtn(txt, dis){ $('csvTxt').textContent = txt; $('csvBtn').disabled = !!dis; }
+function csvReset(){ clearTimeout(csv.to); csv.on = false; csvBtn('Unduh CSV', false); }
+function csvGagal(msg){ log('CSV gagal: ' + msg); csvReset(); }
+function csvWatch(){
+  clearTimeout(csv.to);
+  csv.to = setTimeout(() => csvGagal('ESP32 tidak merespons (cek koneksi)'), 8000);
+}
+function unduhCSV(){
+  if(csv.on) return;
+  if(!cli || !cli.connected){ log('Belum terhubung ke broker MQTT.'); return; }
+  csv = {on:true, parts:[], exp:0, size:0, len:0, bad:false, to:null};
+  csvBtn('Meminta...', true);
+  log('Meminta suhu.csv dari SD Card...');
+  pub('csv/req', 'get');
+  csvWatch();
+}
+function csvCtl(m){
+  if(!csv.on) return;
+  const i = m.indexOf('|');
+  const cmd = i < 0 ? m : m.slice(0, i), arg = i < 0 ? '' : m.slice(i + 1);
+  if(cmd == 'start'){ csv.size = parseInt(arg) || 0; csvWatch(); }
+  else if(cmd == 'error') csvGagal(arg);
+  else if(cmd == 'end'){
+    if(csv.bad || csv.exp !== parseInt(arg)) csvGagal('data tidak lengkap, coba lagi');
+    else csvSimpan();
+  }
+}
+function csvData(m){
+  if(!csv.on) return;
+  const i = m.indexOf('|');
+  if(i < 0) return;
+  if(parseInt(m.slice(0, i)) !== csv.exp){ csv.bad = true; return; }
+  csv.parts.push(m.slice(i + 1));
+  csv.exp++;
+  csv.len += m.length - i - 1;
+  const pct = csv.size ? Math.min(100, Math.round(csv.len * 100 / csv.size)) : 0;
+  csvBtn('Mengunduh ' + pct + '%', true);
+  csvWatch();
+}
+function csvSimpan(){
+  let t = csv.parts.join('');
+  if(!t.trim()){ csvGagal('file kosong'); return; }
+  if(!/^waktu/i.test(t)) t = 'waktu,suhu_c\r\n' + t;
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  const nama = 'suhu_' + d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+               '_' + p(d.getHours()) + p(d.getMinutes()) + '.csv';
+  const url = URL.createObjectURL(new Blob([t], {type: 'text/csv;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = nama;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  log('CSV tersimpan: ' + nama + ' (' + (t.split('\n').filter(x => x.trim()).length - 1) + ' baris)');
+  csvReset();
+}
+$('csvBtn').onclick = unduhCSV;
 
 // KONTROL MOTOR
 function hold(id, cmd){
